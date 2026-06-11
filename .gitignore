@@ -22,4 +22,4 @@ build/
 .cache/
 tmp/
 temp/
-gguf-model-provider-codex-prompt.md
+gguf-model-provider-codex-prompt.mdvoice-sample/
