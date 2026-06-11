@@ -3,6 +3,7 @@ dist/
 .env
 vendor/
 coverage/
+voice-sample
 /models/
 /tests/
 tests/test-audio/.generated/
