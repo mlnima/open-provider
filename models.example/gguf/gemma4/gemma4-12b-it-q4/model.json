@@ -1,0 +1,27 @@
+{
+  "id": "gemma4-12b-it-q4",
+  "family": "gemma4",
+  "displayName": "Gemma 4 12B IT Q4",
+  "architecture": "gemma4",
+  "backend": "llama-server",
+  "promptMode": "backend_chat_template",
+  "capabilities": {
+    "text": true,
+    "image": true,
+    "audio": true,
+    "tools": false,
+    "jsonSchema": true,
+    "embeddings": false
+  },
+  "files": {
+    "model": "gemma4-12b-it-q4.gguf",
+    "template": "template.txt",
+    "params": "params.json",
+    "stops": "stops.json",
+    "mmproj": "mmproj.gguf"
+  },
+  "limits": {
+    "maxContext": 8192,
+    "maxOutputTokens": 4096
+  }
+}

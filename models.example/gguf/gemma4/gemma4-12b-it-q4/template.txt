@@ -1,0 +1,9 @@
+{{#system}}
+<|turn>system
+{{system}}<turn|>
+{{/system}}
+{{#messages}}
+<|turn>{{role}}
+{{content}}<turn|>
+{{/messages}}
+<|turn>assistant

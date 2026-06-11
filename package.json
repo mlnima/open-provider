@@ -1,0 +1,33 @@
+{
+  "name": "gguf-model-provider",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "lint": "tsc --noEmit",
+    "test:tts": "node tests/tts/run.mjs",
+    "test:tts:normalizer": "node tests/tts/run-normalizer.mjs",
+    "test:audio": "node tests/test-audio/run.mjs",
+    "test:image": "node tests/test-image/run.mjs",
+    "test:video": "node tests/test-video/run.mjs",
+    "test:media": "npm run test:audio && npm run test:image && npm run test:video"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "fastify": "^5.8.5",
+    "nanoid": "^5.1.6",
+    "pino": "^10.1.0",
+    "undici": "^7.16.0",
+    "zod": "^4.1.13"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.2",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.8"
+  }
+}
