@@ -6,7 +6,12 @@ import { TtsDaemonProcess, type GenerateInput } from "./daemonProcess.js";
 import { TtsDownloader } from "./downloader.js";
 import { normalizeForTts } from "./normalizer.js";
 import { resolveVoicePath } from "./config.js";
-import type { ResponseFormat, SpeechRequest, SpeechResult } from "./speechTypes.js";
+import type {
+  ResponseFormat,
+  SpeechRequest,
+  SpeechResult,
+  SpeechStreamEvent
+} from "./speechTypes.js";
 import { createWav } from "./wav.js";
 
 type Daemon = {
@@ -43,16 +48,7 @@ export class TtsManager {
   }
 
   async generate(request: SpeechRequest): Promise<SpeechResult> {
-    if (request.model !== this.modelId) {
-      throw new OpenAIHttpError({
-        message: `TTS model not found: ${request.model}`,
-        status: 404,
-        type: "not_found_error",
-        param: "model",
-        code: "model_not_found"
-      });
-    }
-
+    this.assertModel(request.model);
     const inputs = await this.prepareInputs(request);
 
     return this.enqueue(async () => {
@@ -94,6 +90,50 @@ export class TtsManager {
     });
   }
 
+  async generateStream(
+    request: SpeechRequest,
+    emit: (event: SpeechStreamEvent) => void | Promise<void>
+  ): Promise<void> {
+    this.assertModel(request.model);
+    const inputs = await this.prepareInputs(request);
+
+    await this.enqueue(async () => {
+      this.activeRequests += 1;
+      try {
+        await this.downloader.ensureAssets();
+        const voicePath = resolveVoicePath(this.env, request.voice);
+        await this.assertVoiceExists(voicePath, request.voice);
+        const daemon = this.ensureDaemon();
+        const totalStartedAt = performance.now();
+
+        for (const [index, input] of inputs.entries()) {
+          const startedAt = performance.now();
+          const result = await daemon.generate({
+            voicePath,
+            input,
+            responseFormat: request.response_format
+          });
+          await emit({
+            type: "chunk",
+            index,
+            text: input,
+            generation_ms: Math.round(performance.now() - startedAt),
+            content_type: result.contentType,
+            audio: result.audio.toString("base64")
+          });
+        }
+
+        await emit({
+          type: "done",
+          total_generation_ms: Math.round(performance.now() - totalStartedAt)
+        });
+      } finally {
+        this.activeRequests -= 1;
+        this.lastUsed = Date.now();
+      }
+    });
+  }
+
   async stopAll(): Promise<void> {
     if (this.idleTimer) {
       clearInterval(this.idleTimer);
@@ -123,6 +163,20 @@ export class TtsManager {
       this.options.modelManager,
       this.env.REQUEST_TIMEOUT_SECONDS
     );
+  }
+
+  private assertModel(model: string): void {
+    if (model === this.modelId) {
+      return;
+    }
+
+    throw new OpenAIHttpError({
+      message: `TTS model not found: ${model}`,
+      status: 404,
+      type: "not_found_error",
+      param: "model",
+      code: "model_not_found"
+    });
   }
 
   private chunkResponseFormat(

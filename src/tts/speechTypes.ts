@@ -18,6 +18,7 @@ export const speechRequestSchema = z
     normalizer: z.boolean().default(false),
     "normalizer-model": z.string().min(1).optional(),
     return_chunks: z.boolean().default(false),
+    stream: z.boolean().default(false),
     response_format: responseFormatSchema.default("wav")
   })
   .passthrough()
@@ -39,3 +40,14 @@ export type SpeechResult = {
   audio: Buffer;
   contentType: string;
 };
+
+export type SpeechStreamEvent =
+  | {
+      type: "chunk";
+      index: number;
+      text: string;
+      generation_ms: number;
+      content_type: string;
+      audio: string;
+    }
+  | { type: "done"; total_generation_ms: number };

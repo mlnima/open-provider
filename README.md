@@ -181,6 +181,10 @@ Optional fields:
 
 - `response_format`: `wav` or `pcm`.
 - `return_chunks`: return JSON with normalized chunk text and base64 audio per chunk.
+- `stream`: when `true`, return `application/x-ndjson` and send each generated
+  chunk as soon as it is ready. Each line is a JSON object:
+  `{"type":"chunk","index":0,"text":"...","generation_ms":123,"content_type":"audio/wav","audio":"base64..."}`.
+  The final line is `{"type":"done","total_generation_ms":1234}`.
 
 ## OpenAI SDK
 
